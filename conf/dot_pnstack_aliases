@@ -27,22 +27,31 @@ alias migrate_macports="/srv/tools/scripts/maintenance/migrate_macports.sh"
 alias system_backup="/srv/tools/scripts/maintenance/system_backup.php"
 alias restore_from_backup="/srv/tools/scripts/maintenance/restore_from_backup.php"
 
-apache() {
 
-	php_version=$(port installed | grep -oE 'php8[0-9]-fpm' | sed 's/php//; s/-fpm//')
-	if [ "$1" = "restart" ]; then
-		sudo port reload php$php_version-fpm
-		sudo /opt/local/sbin/apachectl restart
-	elif [ "$1" = "stop" ]; then
-		sudo port unload php$php_version-fpm
-		sudo /opt/local/sbin/apachectl stop
-	elif [ "$1" = "start" ]; then
-		sudo port load php$php_version-fpm
-		sudo /opt/local/sbin/apachectl start
+apache() {
+	# Capture unique php8*-fpm port names into a zsh array
+	local -a php_ports=("${(f)$(port installed active | grep -oE 'php8[0-9]+-fpm' | sort -u)}")
+
+	# Remove empty element if grep found nothing
+	php_ports=(${php_ports:#})
+
+	local port_action=""
+	case "$1" in
+		restart) port_action="reload" ;;
+		stop)		port_action="unload" ;;
+		start)	 port_action="load"	 ;;
+	esac
+
+	if [[ -n "$port_action" ]]; then
+		for p in "${php_ports[@]}"; do
+			sudo port "$port_action" "$p"
+		done
+		sudo /opt/local/sbin/apachectl "$1"
 	else
-		sudo /opt/local/sbin/apachectl $1
+		sudo /opt/local/sbin/apachectl "$@"
 	fi
 }
+
 
 alias zipmac="zip -r zip . -x */.*"
 alias zipit="zip -r zip . -x \*.svn* \*.git* \*.DS*"
