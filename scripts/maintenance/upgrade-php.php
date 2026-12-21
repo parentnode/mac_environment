@@ -6,7 +6,7 @@ enableSuperCow();
 
 $USERNAME = getCurrentUser();
 
-$versions = ["82", "85"];
+$versions = ["85", "82"];
 output("Installing PHP versions: ".implode(", ", $versions));
 
 
@@ -94,16 +94,17 @@ foreach($versions as $version) {
 	copyFile("conf/php-".$version."-fpm.conf", "/opt/local/etc/php".$version."/php-fpm.conf", "sudo");
 	copyFile("conf/php-".$version."-fpm-www.conf", "/opt/local/etc/php".$version."/php-fpm.d/www.conf", "sudo");
 
-	command("sudo sudo sed -i '' 's/###USERNAME###/$USERNAME/g' '/opt/local/etc/php".$version."/php-fpm.d/www.conf'");
+	command("sudo sed -i '' 's/###USERNAME###/$USERNAME/g' '/opt/local/etc/php".$version."/php-fpm.d/www.conf'");
 
 	command("sudo port reload php".$version."-fpm");
 
 }
 
 
-// Set last version as apache default
-command("sudo sudo sed -i '' 's/php8[0-9]/php".$version."/g' '/opt/local/etc/apache2/httpd.conf'");
+// Set first version as default
+$version = $versions[0];
+
+command("sudo sed -i '' 's/php8[0-9]/php".$version."/g' '/opt/local/etc/apache2/httpd.conf'");
 command("sudo /opt/local/sbin/apachectl restart");
 
-// Select last version
 command("sudo port select --set php php".$version);

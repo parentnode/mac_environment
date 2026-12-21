@@ -37,19 +37,18 @@ apache() {
 
 	local port_action=""
 	case "$1" in
-		restart) port_action="reload" ;;
-		stop)		port_action="unload" ;;
-		start)	 port_action="load"	 ;;
+		restart)  port_action="reload" ;;
+		stop)     port_action="unload" ;;
+		start)    port_action="load" ;;
 	esac
 
 	if [[ -n "$port_action" ]]; then
 		for p in "${php_ports[@]}"; do
 			sudo port "$port_action" "$p"
 		done
-		sudo /opt/local/sbin/apachectl "$1"
-	else
-		sudo /opt/local/sbin/apachectl "$@"
 	fi
+
+	sudo /opt/local/sbin/apachectl "$1"
 }
 
 
